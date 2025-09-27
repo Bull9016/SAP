@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Speaker Persona – Prototype (No Backend)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"> Speaker Persona</div>
+  <nav class="nav">
+    <button class="tab-btn active" data-tab="home" aria-label="Home">Home</button>
+    <button class="tab-btn" data-tab="agenda" aria-label="Agenda">Agenda</button>
+    <button class="tab-btn" data-tab="speaker" aria-label="Speaker">Speaker</button>
+    <button class="tab-btn" data-tab="manager" aria-label="Manager">Manager</button>
+    <button class="tab-btn" data-tab="audit" aria-label="Audit">Audit</button>
+  </nav>
+</header>
+
+<main id="app">
+  <!-- Home -->
+  <section id="tab-home" class="tab active" aria-labelledby="home-tab">
+    <div class="card">
+      <div class="hero">
+        <div>
+          <h1 class="title">Speaker Persona App</h1>
+          <p class="subtitle">Frontend-only prototype: manage speakers, sessions, agenda, comms, and certificates — all stored in your browser.</p>
+          <div class="row">
+            <button class="btn btn-primary" data-tab-jump="speaker">Go to Speaker</button>
+            <button class="btn" data-tab-jump="manager">Go to Manager</button>
+            <button class="btn" data-tab-jump="agenda">Go to Agenda</button>
+          </div>
+        </div>
+      </div>
+      <hr />
+      <div class="grid2">
+        <div class="card subtle">
+          <h3>Data & Security</h3>
+          <p class="muted small">Export/Import your data, or optionally lock with AES-GCM (passphrase in browser).</p>
+          <div class="row">
+            <button id="btn-export" class="btn">Export (JSON)</button>
+            <button id="btn-import" class="btn">Import (JSON)</button>
+            <input id="import-file" type="file" accept=".json" hidden>
+            <button id="btn-reset" class="btn btn-danger">Reset</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <input id="lock-pass" type="password" placeholder="Passphrase (optional)" />
+            <button id="btn-lock" class="btn">Lock</button>
+            <button id="btn-unlock" class="btn">Unlock</button>
+          </div>
+          <div id="lock-hint" class="muted small"></div>
+        </div>
+        <div class="card subtle">
+          <h3>Notifications</h3>
+          <div id="notif-list" class="stack"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agenda -->
+  <section id="tab-agenda" class="tab" aria-labelledby="agenda-tab">
+    <div class="card">
+      <div class="row between">
+        <div>
+          <h2>Published Agenda</h2>
+          <p class="muted small">Sessions published by the manager appear here. Color indicates confirmation status.</p>
+        </div>
+        <button id="btn-export-agenda" class="btn">Export Agenda (CSV)</button>
+      </div>
+      <div id="agenda-list" class="stack"></div>
+      <div id="agenda-empty" class="muted">Nothing published yet.</div>
+    </div>
+  </section>
+
+  <!-- Speaker -->
+  <section id="tab-speaker" class="tab" aria-labelledby="speaker-tab">
+    <div class="grid2">
+      <div class="card">
+        <h2>Speaker Registration</h2>
+        <form id="speaker-register-form">
+          <div class="grid2">
+            <label>Full Name<input name="name" required></label>
+            <label>Email<input name="email" type="email" required></label>
+            <label>Mobile<input name="mobile" required></label>
+
+            <label>Track<select name="track">
+              <option value="">Choose…</option>
+              <option>AI</option><option>SAP</option><option>Cloud</option><option>Dev</option>
+            </select></label>
+
+            <label>Session Category<select name="session_category">
+              <option>Talk</option><option>Master Class</option><option>Demo Pod</option>
+            </select></label>
+
+            <label>T-shirt Size<select name="tshirt_size">
+              <option value="">Choose…</option>
+              <option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+            </select></label>
+
+            <label>Food Choice<select name="food_choice" required>
+              <option value="">Choose…</option><option>Veg</option><option>Non-Veg</option>
+            </select></label>
+
+            <label>Blood Group<input name="blood_group"></label>
+            <label>Emergency Contact Name<input name="emergency_name"></label>
+            <label>Emergency Contact Number<input name="emergency_number"></label>
+            <label>LinkedIn Profile URL<input name="linkedin_url"></label>
+            <label>SAP Community URL<input name="sap_url"></label>
+          </div>
+
+          <details class="mt">
+            <summary>Co-speaker (optional)</summary>
+            <div class="grid3 mt">
+              <label>Speaker 2 Name<input name="co_name"></label>
+              <label>Speaker 2 Email<input name="co_email" type="email"></label>
+              <label>Speaker 2 T-shirt Size<input name="co_tshirt_size"></label>
+            </div>
+          </details>
+          <div class="row mt"><button class="btn btn-primary">Register & Log in</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Speaker Login</h2>
+        <form id="speaker-login-form" class="row">
+          <input name="email" type="email" placeholder="Enter your email" required />
+          <button class="btn btn-primary">Login</button>
+        </form>
+        <div id="speaker-login-hint" class="muted small">Login is email-only in this prototype.</div>
+      </div>
+    </div>
+
+    <div id="speaker-authed" class="card hidden">
+      <div class="row between">
+        <h2>My Dashboard</h2>
+        <div class="row">
+          <div id="speaker-name" class="pill"></div>
+          <button id="btn-logout" class="btn">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card subtle">
+          <h3>Official Templates</h3>
+          <p class="small muted">Download starter templates to prepare your deck and promos.</p>
+          <div class="row">
+            <button id="gen-presentation" class="btn-pill">Presentation Template (PNG)</button>
+            <button id="gen-promo" class="btn-pill">Promo Template (PNG)</button>
+          </div>
+        </div>
+        <div class="card subtle">
+          <h3>Briefing & FAQ</h3>
+          <div>Briefing Link: <a id="briefing-link" target="_blank">—</a></div>
+          <div class="row mt">
+            <button id="briefing-ics" class="btn">Download Briefing .ics</button>
+            <details class="ml">
+              <summary>Speaker FAQ</summary>
+              <ul class="small">
+                <li>Upload slides via doc link once enabled by manager.</li>
+                <li>Use the official templates above.</li>
+                <li>Briefing call link/time appears here when set.</li>
+                <li>Show QR codes at registration & t-shirt counters.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <details class="mt" open>
+        <summary><b>Submit a Session</b></summary>
+        <form id="session-form" class="grid1 mt">
+          <label>Title<input name="title" required></label>
+          <label>Abstract<textarea name="abstract" rows="3" required></textarea></label>
+          <div class="grid3">
+            <label>Category<select name="category">
+              <option>Talk</option><option>Master Class</option><option>Demo Pod</option>
+            </select></label>
+            <label>Track<select name="track">
+              <option value="">Choose…</option>
+              <option>AI</option><option>SAP</option><option>Cloud</option><option>Dev</option>
+            </select></label>
+            <label>Co Email<input name="co_email" type="email" placeholder="optional"></label>
+          </div>
+          <div class="row"><button class="btn btn-primary">Submit Session</button></div>
+        </form>
+      </details>
+
+      <h3 class="mt">My Sessions</h3>
+      <div id="my-sessions" class="stack"></div>
+      <div id="my-sessions-empty" class="muted">You haven't submitted any sessions yet.</div>
+
+      <h3 class="mt">Certificates</h3>
+      <div id="my-certificates" class="stack"></div>
+      <div id="my-certificates-empty" class="muted">No certificates published yet.</div>
+    </div>
+  </section>
+
+  <!-- Manager -->
+  <section id="tab-manager" class="tab" aria-labelledby="manager-tab">
+    <div class="card">
+      <h2>Manager Dashboard</h2>
+      <div class="grid2">
+        <div class="card subtle">
+          <h3>Event Settings</h3>
+          <label>Event Date<input id="event-date" type="date"></label>
+          <label>Enable Doc Upload <input id="enable-docs" type="checkbox"></label>
+          <label>Doc Upload Deadline<input id="doc-deadline" type="datetime-local"></label>
+          <label>Briefing Link (URL)<input id="briefing-url" placeholder="https://..."></label>
+          <label>Briefing Date/Time<input id="briefing-dt" type="datetime-local"></label>
+          <div class="row mt">
+            <button id="save-settings" class="btn btn-primary">Save Settings</button>
+            <button id="send-packbags" class="btn">Send “Pack your Bags”</button>
+          </div>
+        </div>
+
+        <div class="card subtle">
+          <h3>Email Templates</h3>
+          <label>Template
+            <select id="email-template-select">
+              <option value="confirm">Confirmation</option>
+              <option value="reject">Rejection</option>
+              <option value="hold">Hold</option>
+              <option value="reminder">Reminder</option>
+              <option value="resources">Speaker Resources</option>
+            </select>
+          </label>
+          <label>Subject<input id="email-subject"></label>
+          <label>Body<textarea id="email-body" rows="6"></textarea></label>
+          <div class="row mt">
+            <button id="email-save" class="btn">Save Template</button>
+            <button id="email-send-preview" class="btn">Send Preview</button>
+          </div>
+          <div class="small muted mt">Placeholders: {{name}}, {{title}}, {{timeslot}}, {{track}}, {{link}}</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card subtle">
+          <h3>Feedback Template</h3>
+          <label>Name<input id="fb-name" placeholder="e.g., Post-event Feedback"></label>
+          <label>Questions (one per line)<textarea id="fb-qs" rows="5" placeholder="How was the content quality?&#10;How was the delivery?"></textarea></label>
+          <div class="row mt">
+            <button id="fb-save" class="btn">Save Feedback Template</button>
+            <button id="fb-export" class="btn">Export Feedback (CSV)</button>
+          </div>
+        </div>
+
+        <div class="card subtle">
+          <h3>Certificate Template</h3>
+          <input id="cert-bg" type="file" accept="image/*">
+          <div class="small muted">Upload a background; certificates render with dynamic names.</div>
+        </div>
+      </div>
+
+      <div class="row between">
+        <h3>Submissions</h3>
+        <button id="export-csv" class="btn">Export Management Sheet (CSV)</button>
+      </div>
+      <div id="mgr-sessions" class="stack"></div>
+      <div id="mgr-sessions-empty" class="muted">No submissions yet.</div>
+
+      <h3 class="mt">Change Requests</h3>
+      <div id="mgr-changes" class="stack"></div>
+      <div id="mgr-changes-empty" class="muted">No change requests yet.</div>
+
+      <div class="grid2">
+        <div class="card subtle">
+          <h3>Add Agenda Item (Non-session)</h3>
+          <div class="grid3">
+            <input id="agenda-item-title" placeholder="e.g., Keynote, Break" />
+            <input id="agenda-item-track" placeholder="Track # (optional)" />
+            <input id="agenda-item-time" placeholder="Timeslot (e.g., 09:00-09:30)" />
+            <input id="agenda-item-location" placeholder="Location" />
+          </div>
+          <button id="add-agenda-item" class="btn mt">Add Item</button>
+        </div>
+
+        <div class="card subtle">
+          <h3>QR Tools</h3>
+          <div class="row">
+            <input id="qr-user-id" type="number" placeholder="User ID to 'scan'" />
+            <select id="qr-type">
+              <option value="checkin">Check-in</option>
+              <option value="tshirt">T-shirt</option>
+            </select>
+            <button id="qr-scan-btn" class="btn">Mark as Scanned</button>
+          </div>
+          <div id="qr-scan-result" class="muted mt small"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Audit -->
+  <section id="tab-audit" class="tab" aria-labelledby="audit-tab">
+    <div class="card">
+      <h2>Audit Log</h2>
+      <div id="audit-list" class="stack"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <small>Frontend-only • Local data • Refined light theme • Built for Vibeathon</small>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
